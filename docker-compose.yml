@@ -1,0 +1,17 @@
+# Local full stack: Postgres + COUNT. `docker compose up --build`, then open http://localhost:2567
+services:
+  db:
+    image: postgres:16-alpine
+    environment: { POSTGRES_DB: count, POSTGRES_USER: count, POSTGRES_PASSWORD: count }
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./apps/server/migrations:/docker-entrypoint-initdb.d:ro
+    healthcheck: { test: ["CMD-SHELL", "pg_isready -U count"], interval: 5s, retries: 10 }
+  app:
+    build: .
+    ports: ["2567:2567"]
+    environment:
+      DATABASE_URL: postgres://count:count@db:5432/count
+    depends_on: { db: { condition: service_healthy } }
+volumes:
+  pgdata:

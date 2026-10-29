@@ -1,0 +1,16 @@
+# One-click deploy on Render (render.com): New > Blueprint > pick this repo.
+# A single free web service runs the game server and serves the web client.
+services:
+  - type: web
+    name: count
+    runtime: docker
+    plan: free
+    healthCheckPath: /health
+    autoDeploy: true
+    envVars:
+      - key: PORT
+        value: "2567"
+      # Optional: keep profiles and stats across restarts with any Postgres, e.g. Supabase:
+      # Supabase → Connect → "Session pooler" URI, pasted as DATABASE_URL in Render.
+      - key: DATABASE_URL
+        sync: false

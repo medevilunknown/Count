@@ -1,0 +1,8 @@
+node_modules/
+.DS_Store
+packages/art/dist/raster/**/*.png
+apps/client/dist/
+apps/client/public/art/
+apps/client/src/tokens.css
+test-results/
+playwright-report/

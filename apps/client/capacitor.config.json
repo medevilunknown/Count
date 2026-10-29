@@ -1,0 +1,11 @@
+{
+  "appId": "com.opyostudio.count",
+  "appName": "COUNT",
+  "webDir": "dist",
+  "backgroundColor": "#1c271d",
+  "ios": { "contentInset": "never" },
+  "android": { "backgroundColor": "#1c271d" },
+  "plugins": {
+    "SplashScreen": { "launchShowDuration": 1200, "backgroundColor": "#1c271d", "showSpinner": false }
+  }
+}

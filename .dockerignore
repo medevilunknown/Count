@@ -1,0 +1,6 @@
+node_modules
+**/node_modules
+apps/client/dist
+packages/art/dist/raster/**/*.png
+test-results
+.git

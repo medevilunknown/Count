@@ -1,0 +1,14 @@
+{
+  "name": "COUNT",
+  "short_name": "COUNT",
+  "description": "A woodland memory and deduction card game for 2–8 players.",
+  "start_url": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#1c271d",
+  "theme_color": "#1c271d",
+  "icons": [
+    { "src": "art/mobile/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "art/mobile/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}

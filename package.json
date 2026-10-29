@@ -1,0 +1,13 @@
+{
+  "name": "count",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "workspaces": ["packages/*", "apps/*"],
+  "scripts": {
+    "test": "npm run test -w @count/engine && npm run test -w @count/server && npm run test -w @count/client",
+    "build": "npm run build -w @count/engine && npm run build -w @count/server && npm run build -w @count/client",
+    "dev:server": "npm run dev -w @count/server",
+    "dev:client": "npm run dev -w @count/client"
+  }
+}

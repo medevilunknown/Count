@@ -1,0 +1,421 @@
+<title>COUNT Art Kit</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&family=Fondamento&family=Patrick+Hand&display=swap">
+<style>
+/* Layout: phone-first. A live 390×844 game screen leads; the kit boards (cast, deck, frames, scenes, icons, tokens) follow on slate panels. */
+:root{
+  --ink:#2b2620; --parch:#f2e8d4; --parch2:#e7d9bd; --sage:#83936f; --sage-lt:#aab896;
+  --slate:#2f332b; --slate-2:#3b4036; --forest:#1c271d; --bark:#3a2517; --gold:#d3a24a; --lantern:#ffd98a;
+  --fg:#efe6d2; --muted:#b7ae9a; --shade:rgba(16,22,12,.62);
+  --f-display:'Fondamento', Georgia, serif; --f-ui:'Andika', 'Trebuchet MS', sans-serif; --f-hand:'Patrick Hand', 'Andika', sans-serif;
+  --f-body:var(--f-ui);
+  color-scheme:dark;
+}
+html{background:var(--forest)}
+body{background:radial-gradient(ellipse at 50% -10%, #2f4229 0%, var(--forest) 55%) fixed; color:var(--fg); font-family:var(--f-body); font-size:15px; line-height:1.5;
+  padding-left:max(16px, env(safe-area-inset-left, 0px)); padding-right:max(16px, env(safe-area-inset-right, 0px)); padding-block:0 64px}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bark)}
+.wrap{max-width:1180px;margin:0 auto;display:grid;gap:28px}
+header.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:center;padding-block:28px 4px}
+header.hero img{width:100%;max-width:520px}
+header.hero h1{font-family:var(--f-display);font-weight:400;font-size:clamp(26px,3.4vw,38px);line-height:1.15;margin:0 0 10px;text-wrap:balance;color:var(--parch)}
+header.hero p{margin:0 0 10px;color:var(--muted);max-width:60ch}
+.note{border-left:3px solid var(--gold);background:rgba(211,162,74,.1);padding:10px 14px;border-radius:0 8px 8px 0;color:var(--fg);font-size:14px}
+.note b{color:var(--lantern)}
+.bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;padding:10px 14px;background:var(--bark);border:3px solid var(--ink);border-radius:10px;box-shadow:0 6px 18px rgba(0,0,0,.4)}
+.bar .grp{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.bar .lbl{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.seg{display:flex;border:2px solid var(--ink);border-radius:8px;overflow:hidden;flex-wrap:wrap}
+.seg button{font:inherit;font-size:14px;min-height:40px;padding:4px 12px;border:0;background:var(--slate-2);color:var(--fg);cursor:pointer}
+.seg button+button{border-left:2px solid var(--ink)}
+.seg button[aria-pressed="true"]{background:var(--sage);color:#1c2418;font-weight:700}
+.seg button:focus-visible,.tab:focus-visible{outline:3px solid var(--lantern);outline-offset:-3px}
+section.board{background:var(--slate);border:3px solid var(--ink);border-radius:14px;padding:20px;display:grid;gap:16px;box-shadow:0 3px 0 rgba(0,0,0,.5),0 12px 30px rgba(0,0,0,.35);min-width:0}
+section.board h2{font-family:var(--f-display);font-weight:400;font-size:24px;margin:0;color:var(--parch)}
+section.board .sub{margin:-10px 0 0;color:var(--muted);font-size:14px;max-width:70ch}
+.tabs{display:flex;gap:6px;flex-wrap:wrap}
+.tab{font:inherit;min-height:44px;padding:4px 14px;border:2px solid var(--ink);border-radius:8px;background:var(--slate-2);color:var(--fg);cursor:pointer;display:flex;align-items:center;gap:6px}
+.tab[aria-selected="true"]{background:var(--parch);color:var(--ink);font-weight:700}
+.tab img{width:16px;height:22px}
+
+/* ---------- phone stage ---------- */
+.stage{display:grid;grid-template-columns:minmax(0,420px) minmax(0,1fr);gap:28px;align-items:start}
+.device{width:min(406px,100%);padding:8px;border-radius:52px;background:linear-gradient(145deg,#4a463f,#1b1915);box-shadow:0 0 0 2px #0e0d0b,0 24px 50px rgba(0,0,0,.55);box-sizing:border-box;justify-self:center}
+.screen{position:relative;overflow:hidden;container-type:inline-size;aspect-ratio:390/844;border-radius:44px;background:var(--forest);color:var(--parch);font-family:var(--f-body)}
+.screen *{box-sizing:border-box}
+.scr-bg{position:absolute;inset:0;background:url(a/scenes/table-mobile@780w.webp) center/cover}
+.scr-bg.home{background-image:url(a/scenes/menu@780w.webp)}
+.scr-bg.home::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(16,22,12,.55),rgba(16,22,12,.3) 45%,rgba(16,22,12,.85))}
+.sb{position:absolute;inset:0 0 auto;height:12cqw;display:flex;align-items:center;justify-content:space-between;padding:0 8cqw;font:600 4cqw/1 -apple-system,system-ui,sans-serif;color:#fff;z-index:3}
+.sb .isl{position:absolute;left:50%;top:2.6cqw;width:31cqw;height:9cqw;border-radius:6cqw;background:#000;transform:translateX(-50%)}
+.home-ind{position:absolute;left:50%;bottom:2cqw;width:35cqw;height:1.4cqw;border-radius:1cqw;background:rgba(255,255,255,.85);transform:translateX(-50%);z-index:3}
+.L{position:absolute}
+.cb{position:absolute;display:inline-flex;align-items:center;justify-content:center;gap:1.8cqw;font-family:var(--f-body);font-weight:700;font-size:4.1cqw;line-height:1;color:var(--ink);
+  border:3.6cqw solid transparent;border-width:3.4cqw 3.8cqw;border-image:var(--frame) 44 fill / 3.4cqw 3.8cqw stretch;background:none;padding:0 1cqw;min-height:12cqw;white-space:nowrap}
+.cb.lt{color:var(--parch)}
+.cb img{width:5.6cqw;height:5.6cqw}
+.cb.dis{color:#3a3d36}
+.cb.sq{width:12cqw;height:12cqw;padding:0;border-width:3cqw}
+.cb.sq img{width:5.4cqw;height:5.4cqw}
+.chip{position:absolute;display:inline-flex;align-items:center;gap:1.6cqw;font-weight:700;font-size:3.5cqw;letter-spacing:.06em;text-transform:uppercase;color:var(--parch);
+  border:3cqw solid transparent;border-width:2.6cqw 3.4cqw;border-image:var(--frame) 44 fill / 2.6cqw 3.4cqw stretch;white-space:nowrap}
+.chip img{width:4.4cqw;height:4.4cqw}
+.oseat{position:absolute;display:grid;justify-items:center;gap:.8cqw}
+.oseat .av{width:13cqw;height:13cqw}
+.tag{font-family:var(--f-hand);font-size:3.8cqw;line-height:1;padding:1cqw 2.4cqw;background:rgba(35,39,31,.88);border:.5cqw solid var(--ink);border-radius:1.6cqw;color:var(--parch);white-space:nowrap}
+.mini{display:grid;grid-template-columns:repeat(2,6.4cqw);gap:.8cqw}
+.mini img{width:6.4cqw;aspect-ratio:5/7;display:block;filter:drop-shadow(0 .6cqw .6cqw rgba(0,0,0,.45))}
+.pile{position:absolute;width:17cqw;aspect-ratio:5/7}
+.pile img{position:absolute;inset:0;width:100%;height:100%}
+.pile .lbl{position:absolute;left:50%;bottom:-6.4cqw;transform:translateX(-50%);font-size:3.1cqw;line-height:1;padding:.8cqw 1.8cqw;border-radius:1.6cqw;background:rgba(35,39,31,.88);color:var(--parch2);white-space:nowrap}
+.hand{position:absolute;left:50%;transform:translateX(-50%);display:grid;grid-template-columns:repeat(2,19.5cqw);gap:2.6cqw 3cqw;padding:3cqw;border-radius:3cqw;background:rgba(35,39,31,.72);border:.6cqw solid var(--ink)}
+.hand .c{position:relative;width:19.5cqw;aspect-ratio:5/7;border-radius:2cqw}
+.hand .c img{width:100%;height:100%;display:block;filter:drop-shadow(0 .8cqw 1cqw rgba(0,0,0,.5))}
+.hand .c.glow{box-shadow:0 0 0 .9cqw var(--lantern),0 0 5cqw 1.4cqw rgba(255,178,74,.55)}
+.hand .c.pick{box-shadow:0 0 0 .9cqw #a3b85e,0 0 4cqw 1cqw rgba(163,184,94,.6)}
+.hand .c .pos{position:absolute;left:50%;bottom:-.4cqw;transform:translate(-50%,50%);font-size:2.8cqw;padding:.3cqw 1.6cqw;border-radius:2cqw;background:var(--ink);color:var(--parch2);white-space:nowrap}
+.me{position:absolute;display:grid;justify-items:center;gap:.8cqw}
+.me .av{width:15cqw;height:15cqw}
+.dim{position:absolute;inset:0;background:var(--shade)}
+.panel{position:absolute;left:5cqw;right:5cqw;color:var(--ink);border:5cqw solid transparent;border-image:url(a/ui/panel-parchment.webp) 44 fill / 5cqw stretch;display:grid;gap:2.4cqw;justify-items:center;text-align:center;padding:1cqw 1cqw 2cqw}
+.panel h3{margin:0;font-family:var(--f-display);font-weight:400;font-size:6.2cqw;line-height:1.1}
+.panel p{margin:0;font-size:3.6cqw;line-height:1.35;color:#4a433a}
+.panel .row2{display:flex;gap:2.4cqw;justify-content:center;flex-wrap:wrap}
+.panel .cb{position:static}
+.drawn{width:24cqw;aspect-ratio:5/7;filter:drop-shadow(0 1.4cqw 2cqw rgba(0,0,0,.45))}
+.timer{font-size:3.2cqw;color:#5a5044}
+.logo-h{position:absolute;left:10cqw;width:80cqw;top:15%}
+.mice{position:absolute;left:0;right:0;top:41%;display:flex;justify-content:center;gap:3cqw}
+.mice img{width:17cqw;height:17cqw}
+.menu{position:absolute;left:14cqw;right:14cqw;top:55%;display:grid;gap:2.4cqw}
+.menu .cb{position:static;width:100%;min-height:13cqw;font-size:4.6cqw}
+.menu .cb.big{min-height:16cqw;font-size:6cqw}
+.ui-hand .cb,.ui-hand .chip{font-family:var(--f-hand);font-weight:400;font-size:4.6cqw}
+.side{display:grid;gap:18px;align-content:start;min-width:0}
+.side h3{margin:0;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-weight:700}
+.side .icons-row{display:flex;gap:16px;align-items:end;flex-wrap:wrap}
+.side .icons-row figure{margin:0;display:grid;gap:6px;justify-items:center;font-size:12px;color:var(--muted)}
+.app{width:96px;height:96px;border-radius:22px;box-shadow:0 6px 14px rgba(0,0,0,.4)}
+.app.round{border-radius:50%}
+.app.sm{width:48px;height:48px;border-radius:11px}
+.side .ship{display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:start}
+.side .ship img.spl{width:120px;border-radius:14px;border:2px solid var(--ink)}
+.side ul{margin:0;padding-left:18px;color:var(--fg);font-size:14px;display:grid;gap:4px}
+.side ul code{font-size:12.5px;color:var(--lantern);word-break:break-all}
+.side img.feat{width:100%;max-width:520px;border:2px solid var(--ink);border-radius:8px}
+.flow{display:grid;gap:6px;font-size:14px;color:var(--fg)}
+.flow span{color:var(--muted)}
+
+/* ---------- kit boards ---------- */
+.cast{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.who{background:var(--parch);color:var(--ink);border:3px solid var(--ink);border-radius:12px;padding:10px;display:grid;gap:6px;justify-items:center;text-align:center}
+.who img{width:100%;max-width:220px;aspect-ratio:1;background:radial-gradient(circle at 50% 45%, #fff6e0, var(--parch2))}
+.who h3{margin:0;font-family:var(--f-display);font-weight:400;font-size:20px}
+.who p{margin:0;font-size:13px;color:#5a5044}
+.avatars{display:flex;gap:10px;justify-content:center}
+.avatars img{width:56px;height:56px}
+.deck{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:12px}
+.deck figure{margin:0;display:grid;gap:4px;justify-items:center}
+.deck img{width:100%;max-width:150px;aspect-ratio:5/7;filter:drop-shadow(0 4px 6px rgba(0,0,0,.4));transition:transform .18s cubic-bezier(.22,1,.36,1)}
+.deck img:hover{transform:translateY(-6px) rotate(-1.5deg)}
+.deck figcaption{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums;text-align:center}
+.sizes{display:flex;gap:14px;align-items:flex-end;flex-wrap:wrap}
+.sizes figure{margin:0;display:grid;gap:4px;justify-items:center;font-size:12px;color:var(--muted)}
+.row{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-end}
+.row figure{margin:0;display:grid;gap:6px;justify-items:center;font-size:12px;color:var(--muted)}
+.slot{width:96px;aspect-ratio:5/7;position:relative}
+.slot img{width:100%;height:100%;display:block}
+.slot.sel{border-radius:10px;box-shadow:0 0 0 3px #a3b85e,0 0 18px 4px rgba(163,184,94,.55)}
+.slot.turn{border-radius:10px;box-shadow:0 0 0 3px var(--lantern),0 0 22px 6px rgba(255,178,74,.55)}
+.slot.dis img{filter:grayscale(.8) brightness(.55)}
+.slot.flip{perspective:600px;cursor:pointer}
+.slot.flip .in{position:absolute;inset:0;transition:transform .42s cubic-bezier(.65,0,.35,1);transform-style:preserve-3d}
+.slot.flip.on .in{transform:rotateY(180deg)}
+.slot.flip img{position:absolute;inset:0;backface-visibility:hidden}
+.slot.flip img.f{transform:rotateY(180deg)}
+.slot.flip:focus-visible{outline:3px solid var(--lantern);outline-offset:4px;border-radius:10px}
+.btn{font-family:var(--f-ui);font-weight:700;font-size:17px;display:inline-flex;align-items:center;gap:10px;cursor:pointer;
+  border:20px solid transparent;border-width:20px 22px;border-image:var(--frame) 44 fill / 22px stretch;margin:0;background:none;color:var(--ink);line-height:1;padding:0 4px;transition:transform .12s, filter .12s}
+.btn:hover{filter:brightness(1.06)}
+.btn:active{transform:translateY(2px)}
+.btn:focus-visible{outline:3px solid var(--lantern);outline-offset:2px}
+.btn img{width:26px;height:26px}
+.btn.lt{color:var(--parch)}
+.btn[disabled]{cursor:not-allowed;color:#3a3d36}
+.pill{font-family:var(--f-ui);font-weight:700;font-size:14px;letter-spacing:.06em;text-transform:uppercase;min-height:40px;display:inline-flex;align-items:center;gap:8px;border:14px solid transparent;border-width:12px 16px;border-image:var(--frame) 44 fill / 20px stretch;color:var(--parch)}
+.pill img{width:20px;height:20px}
+.sq{width:60px;height:60px;padding:0;justify-content:center;border-width:18px}
+.sq img{width:24px;height:24px}
+.ui-hand .btn,.ui-hand .pill{font-family:var(--f-hand);font-weight:400;font-size:19px}
+.kit{display:grid;gap:14px}
+.kit h3{margin:0;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-weight:700}
+.scenes{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,3fr);gap:14px;align-items:start}
+.scenes img{width:100%;border:3px solid var(--ink);border-radius:10px}
+.misc{display:flex;gap:20px;flex-wrap:wrap;align-items:flex-end}
+.misc img{height:110px;width:auto}
+.icons{display:grid;grid-template-columns:repeat(auto-fill,minmax(74px,1fr));gap:10px}
+.icons figure{margin:0;background:var(--parch);border:2px solid var(--ink);border-radius:10px;padding:8px 4px;display:grid;justify-items:center;gap:2px;color:#5a5044;font-size:11px}
+.icons img{width:40px;height:40px}
+.swatches{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:10px}
+.sw{border:2px solid var(--ink);border-radius:10px;overflow:hidden;background:var(--slate-2);font-size:12px}
+.sw i{display:block;height:44px}
+.sw span{display:block;padding:6px 8px;font-variant-numeric:tabular-nums}
+.sw small{color:var(--muted)}
+.typeset{display:grid;gap:8px}
+.typeset div{display:flex;gap:16px;align-items:baseline;flex-wrap:wrap}
+.typeset .t{color:var(--muted);font-size:12px;letter-spacing:.12em;text-transform:uppercase;width:90px}
+@media (max-width:860px){
+  header.hero{grid-template-columns:1fr}
+  .stage{grid-template-columns:1fr}
+  .cast{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .scenes{grid-template-columns:1fr}
+  .scenes .m{max-width:240px}
+}
+@media (max-width:520px){ section.board{padding:14px} .device{padding:5px;border-radius:44px} .screen{border-radius:39px} }
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+
+<div class="wrap" id="app">
+  <header class="hero">
+    <img src="a/ui/logo@320w.webp" srcset="a/ui/logo.webp 2x" alt="COUNT, a card game">
+    <div>
+      <h1>The woodland art kit for COUNT on mobile</h1>
+      <p>Portrait phone comes first. Every asset is rendered from code in one ink-and-watercolor pipeline, so the cards, characters, frames and scenes stay consistent and can be re-exported at any size. Use the toggles to compare options.</p>
+      <p class="note"><b>Locked rules beat the concept sheets.</b> The King has no power, so it carries only its 13-point coin. The eye (Spy) belongs to 9 and 10, and the Queen swaps like the Jack. Your hand is a fixed 2×2 grid, so the bottom two cards are the ones you peek. The deck now has two Jokers (54 cards), each worth 0 points with no power.</p>
+    </div>
+  </header>
+
+  <div class="bar" role="toolbar" aria-label="Asset options">
+    <div class="grp"><span class="lbl">Card face</span><div class="seg" data-k="face"><button data-v="phone" aria-pressed="true">Phone</button><button data-v="emblem" aria-pressed="false">Emblem</button><button data-v="classic" aria-pressed="false">Classic</button></div></div>
+    <div class="grp"><span class="lbl">Card back</span><div class="seg" data-k="back"><button data-v="sage" aria-pressed="true">Sage</button><button data-v="bark" aria-pressed="false">Bark</button><button data-v="dusk" aria-pressed="false">Dusk</button></div></div>
+    <div class="grp"><span class="lbl">UI type</span><div class="seg" data-k="type"><button data-v="andika" aria-pressed="true">Andika</button><button data-v="hand" aria-pressed="false">Patrick Hand</button></div></div>
+  </div>
+
+  <section class="board" aria-labelledby="h-phone">
+    <h2 id="h-phone">On the phone</h2>
+    <p class="sub">The kit assembled at iPhone size (390×844 points, safe areas included). Each control is at least 44 points tall, and you only ever tap, never drag.</p>
+    <div class="tabs" role="tablist" id="scrTabs">
+      <button class="tab" role="tab" data-scr="home">Home</button>
+      <button class="tab" role="tab" data-scr="peek">Opening peek</button>
+      <button class="tab" role="tab" data-scr="turn">Your turn</button>
+      <button class="tab" role="tab" data-scr="drawn">Drawn a Jack</button>
+    </div>
+    <div class="stage">
+      <div class="device"><div class="screen" id="screen" role="img" aria-label="Phone screen preview"></div></div>
+      <div class="side">
+        <h3>App icon</h3>
+        <div class="icons-row">
+          <figure><img class="app" src="a/mobile/icon@256w.webp" alt="COUNT app icon, iOS mask">iOS</figure>
+          <figure><img class="app round" src="a/mobile/icon@256w.webp" alt="COUNT app icon, round mask">Android round</figure>
+          <figure><img class="app sm" src="a/mobile/icon@256w.webp" alt="COUNT app icon, small">48 pt</figure>
+        </div>
+        <h3>Splash and store art</h3>
+        <div class="ship">
+          <img class="spl" src="a/mobile/splash@430w.webp" alt="COUNT splash screen">
+          <ul>
+            <li>Icon 1024 plus 512, 192, 180, 167, 152, 120, 96 and 48 px</li>
+            <li>Android adaptive layers: <code>icon-foreground.png</code>, <code>icon-background.png</code></li>
+            <li>Splash at 1290×2796 (iPhone) and 1080×2400 (Android)</li>
+            <li>Play Store feature graphic at 1024×500</li>
+          </ul>
+        </div>
+        <img class="feat" src="a/mobile/feature-graphic.webp" alt="COUNT Play Store feature graphic">
+        <h3>What each screen shows</h3>
+        <div class="flow" id="flow"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="board" aria-labelledby="h-deck">
+    <h2 id="h-deck">The deck: 52 cards and 2 Jokers</h2>
+    <p class="sub">Four woodland suits stand in for the standard ones: Leaf for clubs, Acorn for spades, Berry for hearts, Toadstool for diamonds. Points follow rank only. The Phone face drops the mirrored corner and enlarges the rank so it stays readable on the discard pile.</p>
+    <div class="sizes" id="sizes"></div>
+    <div class="tabs" role="tablist" id="suitTabs"></div>
+    <div class="deck" id="deck" role="tabpanel"></div>
+  </section>
+
+  <section class="board" aria-labelledby="h-cast">
+    <h2 id="h-cast">The cast</h2>
+    <p class="sub">Four mice built on one head, ear and eye construction, each with a framed avatar and a lantern-lit avatar for the active turn. Painted from the concept sheets with Floot image generation, then framed by the kit's wood avatar rings.</p>
+    <div class="cast" id="cast"></div>
+  </section>
+
+  <section class="board" aria-labelledby="h-states">
+    <h2 id="h-states">Backs and hand-slot states</h2>
+    <p class="sub">Tap the last card to see the flip used for the opening peek.</p>
+    <div class="row" id="states"></div>
+  </section>
+
+  <section class="board" aria-labelledby="h-kit">
+    <h2 id="h-kit">Buttons, pills and panels</h2>
+    <p class="sub">These are working HTML controls that use the frame assets as 9-slice borders, the same way the game will.</p>
+    <div class="kit">
+      <h3>Menu actions</h3><div class="row" id="primary"></div>
+      <h3>In-game actions</h3><div class="row" id="ingame"></div>
+      <h3>Turn status</h3><div class="row" id="pills"></div>
+      <h3>Icon buttons</h3><div class="row" id="squares"></div>
+    </div>
+  </section>
+
+  <section class="board" aria-labelledby="h-scene">
+    <h2 id="h-scene">Table scenes</h2>
+    <p class="sub">Painted from the concept sheets. The portrait stump is the main table; the landscape one covers tablets.</p>
+    <div class="scenes"><img class="m" src="a/scenes/table-mobile@430w.webp" alt="Forest stump table, portrait"><img src="a/scenes/table-desktop@1600w.webp" alt="Forest stump table, landscape"></div>
+    <figure style="margin:0;display:grid;gap:6px;font-size:12px;color:var(--muted)"><img src="a/scenes/loading@768w.webp" alt="Loading screen: Scout with a lantern" style="max-width:320px;border:3px solid var(--ink);border-radius:10px">Loading screen</figure>
+    <figure style="margin:0;display:grid;gap:6px;font-size:12px;color:var(--muted)"><img src="a/scenes/menu@430w.webp" alt="Treehouse lobby" style="max-width:240px;border:3px solid var(--ink);border-radius:10px">Lobby and menus</figure>
+    <div class="misc"><img src="a/ui/lantern.webp" alt="Lit lantern"><img src="a/ui/lantern-off.webp" alt="Unlit lantern"><img src="a/ui/vine-corner.webp" alt="Vine corner"><img src="a/ui/flower-sprig.webp" alt="Flower sprig" style="height:64px"></div>
+  </section>
+
+  <section class="board" aria-labelledby="h-icons">
+    <h2 id="h-icons">Icons</h2>
+    <div class="icons" id="icons"></div>
+  </section>
+
+  <section class="board" aria-labelledby="h-tok">
+    <h2 id="h-tok">Tokens</h2>
+    <div class="swatches" id="swatches"></div>
+    <div class="typeset">
+      <div><span class="t">Display</span><span style="font-family:var(--f-display);font-size:30px">Call COUNT before the lanterns dim</span></div>
+      <div><span class="t">UI</span><span style="font-family:var(--f-ui);font-size:18px">Draw from the deck, take the discard, or call COUNT.</span></div>
+      <div><span class="t">Hand</span><span style="font-family:var(--f-hand);font-size:20px">Player 3 · Good luck!</span></div>
+    </div>
+  </section>
+</div>
+
+<script>
+const SUITS = [['leaf','Leaf'],['acorn','Acorn'],['berry','Berry'],['toadstool','Toadstool']];
+const RANKS = ['A','2','3','4','5','6','7','8','9','10','J','Q','K'];
+const VAL = {A:1,J:11,Q:12,K:13};
+const POW = {7:'Peek',8:'Peek',9:'Spy',10:'Spy',J:'Swap',Q:'Swap'};
+const CAST = [['scout','Scout','Quick-pawed pathfinder in a crimson hood.'],['seer','Seer','Star-gazing sage who reads hidden cards.'],['guardian','Guardian','Steadfast knight in an engraved silver helm.'],['trickster','Trickster','Grinning rogue with grape-bell cap and leaf mask.']];
+const ICONS = ['settings','leave','chat','history','emoji','send','menu','deck','count','sound','mute','help','crown','ready','timer','link','copy','profile','bot','peek','spy','swap','close'];
+const SW = [['Ink','#2b2620'],['Parchment','#f2e8d4'],['Sage 500','#83936f'],['Slate 800','#2f332b'],['Wood 500','#8f6240'],['Leaf','#6f8a3e'],['Acorn','#8a5a32'],['Grape','#5b4a8c'],['Toadstool','#b0443a'],['Gold','#d3a24a'],['Lantern','#ffd98a'],['Danger','#a8443a']];
+const FLOW = {
+  home: ['Home', 'Logo, the four mice, and the four menu actions stacked in thumb reach.'],
+  peek: ['Opening peek', 'Only your bottom two cards turn face-up, for you alone. Tapping Got it turns them back down.'],
+  turn: ['Your turn', 'Your avatar glows. You can draw, take the discard, or call COUNT before drawing.'],
+  drawn: ['Drawn a Jack', 'The card came from the deck, so its Swap power is available. You can also replace a hand card or discard it. Call COUNT is now locked.'],
+};
+const st = {face:'phone', back:'sage', type:'andika', suit:'jokers', scr:'turn'};
+const JOKERS = () => ['dusk','grove'].map(j => `<figure><img loading="lazy" src="a/jokers/joker-${j}-${st.jv}@180w.webp" alt="${j} Joker"><figcaption>Joker · 0 pt · no power</figcaption></figure>`).join('');
+try{ Object.assign(st, JSON.parse(localStorage.getItem('count-kit2')||'{}')); }catch(e){}
+st.jv = '0';
+const save = () => { try{ localStorage.setItem('count-kit2', JSON.stringify(st)); }catch(e){} };
+const $ = id => document.getElementById(id);
+const DIR = {phone:'cards-phone', emblem:'cards-emblem', classic:'cards'};
+const card = (r,s) => `a/${DIR[st.face]}/${r}-${s}@180w.webp`;
+const back = () => `a/cards/back-${st.back}@180w.webp`;
+const frame = n => `--frame:url(a/ui/${n}.webp)`;
+const ic = n => `<img src="a/icons/${n}.webp" alt="">`;
+
+/* ---------- phone screens ---------- */
+function opp(name, key, pos, active){
+  return `<div class="oseat" style="${pos}"><img class="av" src="a/avatars/${key}${active?'-active':''}@96w.webp" alt="">
+    <span class="tag">${name}</span><div class="mini">${`<img src="${back()}" alt="">`.repeat(4)}</div></div>`;
+}
+function table(myActive){
+  return `<div class="scr-bg"></div>
+    <span class="cb sq" style="${frame('btn-slate')};left:4cqw;top:13cqw" aria-label="Menu">${ic('menu')}</span>
+    <span class="chip" style="${frame('btn-slate')};left:50%;top:14cqw;transform:translateX(-50%)">Round 1 / 5</span>
+    <span class="cb sq" style="${frame('btn-slate')};right:4cqw;top:13cqw" aria-label="Chat">${ic('chat')}</span>
+    ${opp('Seer','seer','left:50%;top:13.5%;transform:translateX(-50%)')}
+    ${opp('Guardian','guardian','left:3cqw;top:31%')}
+    ${opp('Trickster','trickster','right:3cqw;top:31%')}
+    <div class="pile" style="left:31cqw;top:38.5%"><img src="${back()}" alt="">
+      <img src="${back()}" alt="" style="transform:translate(.8cqw,.8cqw);z-index:-1"><span class="lbl">Deck · 31</span></div>
+    <div class="pile" style="left:52cqw;top:38.5%"><img src="${card('8','toadstool')}" alt="Discard: 8"><span class="lbl">Discard</span></div>
+    <div class="me" style="left:3cqw;top:63%"><img class="av" src="a/avatars/scout${myActive?'-active':''}@96w.webp" alt=""><span class="tag">You</span></div>`;
+}
+function myHand(cards, top='58.5%', cls=[]){
+  const pos = ['top left','top right','bottom left','bottom right'];
+  return `<div class="hand" style="top:${top}">${cards.map((c,i)=>`<div class="c ${cls[i]||''}"><img src="${c}" alt=""><span class="pos">${pos[i]}</span></div>`).join('')}</div>`;
+}
+const actions = (countOn, drawOn=true) => `<div class="L" style="left:3cqw;right:3cqw;bottom:6.5cqw;display:flex;gap:2cqw;justify-content:center">
+  <span class="cb ${drawOn?'':'dis'}" style="position:static;flex:1;${frame(drawOn?'btn-parchment':'btn-disabled')}">${ic('deck')}Draw</span>
+  <span class="cb ${drawOn?'lt':'dis'}" style="position:static;flex:1;${frame(drawOn?'btn-wood':'btn-disabled')}">${ic('copy')}<span style="white-space:normal;line-height:1.05;font-size:3.6cqw;text-align:left">Take discard</span></span>
+  <span class="cb ${countOn?'lt':'dis'}" style="position:static;flex:1.15;${frame(countOn?'btn-sage':'btn-disabled')}">${ic('count')}COUNT</span></div>`;
+const chrome = `<div class="sb"><span>9:41</span><span class="isl"></span><span>●●● ▮</span></div><div class="home-ind"></div>`;
+
+const SCREENS = {
+  home: () => `<div class="scr-bg home"></div>
+    <span class="cb sq" style="${frame('btn-parchment')};left:4cqw;top:13cqw;border-width:1.6cqw" aria-label="Profile"><img src="a/avatars/scout@96w.webp" alt="" style="width:9cqw;height:9cqw"></span>
+    <span class="cb sq" style="${frame('btn-parchment')};right:4cqw;top:13cqw" aria-label="Settings">${ic('settings')}</span>
+    <img class="logo-h" src="a/ui/logo.webp" alt="COUNT">
+    <div class="mice">${CAST.map(([k])=>`<img src="a/avatars/${k}@96w.webp" alt="">`).join('')}</div>
+    <div class="menu">
+      <span class="cb lt big" style="${frame('btn-sage')}">Play</span>
+      <span class="cb lt" style="${frame('btn-wood')}">${ic('crown')}Create Room</span>
+      <span class="cb" style="${frame('btn-parchment')}">${ic('link')}Join Room</span>
+      <span class="cb" style="${frame('btn-parchment')}">${ic('help')}How to Play</span>
+    </div>`,
+  peek: () => `${table(false)}
+    ${myHand([back(), back(), card('4','leaf'), card('9','toadstool')], '58.5%', ['','','pick','pick'])}
+    <div class="dim" style="bottom:auto;height:55%"></div>
+    <div class="panel" style="top:27%">
+      <h3>Your bottom two cards</h3>
+      <p>Only you can see these. Remember them: they turn face-down when you continue.</p>
+      <span class="timer">${ic('timer').replace('<img','<img style="width:4cqw;height:4cqw;vertical-align:-0.8cqw"')} 0:12 left to look</span>
+      <span class="cb lt" style="${frame('btn-sage')};min-width:40cqw">Got it</span>
+    </div>`,
+  turn: () => `${table(true)}
+    <span class="chip" style="${frame('btn-sage')};left:50%;top:52.5%;transform:translateX(-50%)">${ic('ready')}Your turn</span>
+    ${myHand([back(),back(),back(),back()])}
+    ${actions(true)}`,
+  drawn: () => `${table(true)}
+    ${myHand([back(),back(),back(),back()], '58.5%', ['glow','glow','glow','glow'])}
+    <div class="dim" style="bottom:auto;height:56%"></div>
+    <div class="panel" style="top:23%">
+      <img class="drawn" src="${card('J','berry')}" alt="Drawn card: Jack of Berries">
+      <p><b>Fresh from the deck.</b> Use its power, swap it into your hand, or discard it.</p>
+      <div class="row2">
+        <span class="cb lt" style="${frame('btn-sage')}">${ic('swap')}Use Swap</span>
+        <span class="cb lt" style="${frame('btn-wood')}">${ic('close')}Discard</span>
+      </div>
+      <p style="font-size:3.3cqw">Or tap a glowing card to replace it.</p>
+    </div>
+    ${actions(false, false)}`,
+};
+
+function paintPhone(){
+  $('screen').innerHTML = SCREENS[st.scr]() + chrome;
+  $('screen').setAttribute('aria-label', `Phone screen preview: ${FLOW[st.scr][0]}`);
+  document.querySelectorAll('#scrTabs .tab').forEach(t => t.setAttribute('aria-selected', String(t.dataset.scr===st.scr)));
+  $('flow').innerHTML = Object.entries(FLOW).map(([k,[n,d]]) => `<div><b>${n}.</b> <span>${d}</span></div>`).join('');
+}
+
+/* ---------- kit ---------- */
+const btn = (label, f, icon, cls='', dis=false) => `<button class="btn ${cls}" style="${frame(f)}" ${dis?'disabled':''}>${icon?ic(icon):''}${label}</button>`;
+$('cast').innerHTML = CAST.map(([k,n,b]) => `<div class="who"><img src="a/characters/${k}@240w.webp" alt="${n}"><h3>${n}</h3><p>${b}</p>
+  <div class="avatars"><img src="a/avatars/${k}@96w.webp" alt="${n} avatar"><img src="a/avatars/${k}-active@96w.webp" alt="${n} avatar, active turn"></div></div>`).join('');
+$('suitTabs').innerHTML = SUITS.map(([k,n]) => `<button class="tab" role="tab" data-s="${k}"><img src="a/cards/A-${k}@120w.webp" alt="">${n}</button>`).join('') + `<button class="tab" role="tab" data-s="jokers"><img src="a/jokers/joker-dusk-0@180w.webp" alt="">Jokers</button><button class="tab" role="tab" data-s="all">All 54</button>`;
+$('icons').innerHTML = ICONS.map(n => `<figure>${ic(n).replace('alt=""','alt=""')}<figcaption>${n}</figcaption></figure>`).join('');
+$('swatches').innerHTML = SW.map(([n,h]) => `<div class="sw"><i style="background:${h}"></i><span>${n}<br><small>${h}</small></span></div>`).join('');
+$('primary').innerHTML = btn('Play','btn-sage','','lt') + btn('Create Room','btn-wood','crown','lt') + btn('Join Room','btn-parchment','link') + btn('How to Play','btn-parchment','help');
+$('ingame').innerHTML = btn('Draw','btn-parchment','deck') + btn('Take Discard','btn-wood','copy','lt') + btn('Call COUNT','btn-sage','count','lt') + btn('Call COUNT','btn-disabled','count','',true) + btn('Leave','btn-danger','leave','lt');
+$('pills').innerHTML = [['Your turn','btn-sage','ready'],['Waiting','btn-slate','timer'],['Final turns','btn-wood','timer'],['Revealing','btn-blue','deck'],['COUNT called','btn-danger','count']].map(([l,f,i]) => `<span class="pill" style="${frame(f)}">${ic(i)}${l}</span>`).join('');
+$('squares').innerHTML = [['ready','btn-sage','Ready'],['close','btn-danger','Cancel'],['send','btn-parchment','Send'],['sound','btn-parchment','Sound'],['mute','btn-parchment','Mute'],['settings','btn-slate','Settings'],['menu','btn-slate','Menu']]
+  .map(([i,f,l]) => `<figure><button class="btn sq" style="${frame(f)}" aria-label="${l}">${ic(i)}</button><figcaption>${l}</figcaption></figure>`).join('');
+
+function paint(){
+  document.body.classList.toggle('ui-hand', st.type==='hand');
+  document.querySelectorAll('.seg').forEach(g => g.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(st[g.dataset.k]===b.dataset.v))));
+  document.querySelectorAll('#suitTabs .tab').forEach(t => t.setAttribute('aria-selected', String(t.dataset.s===st.suit)));
+  const suits = st.suit==='all' ? SUITS.map(s=>s[0]) : st.suit==='jokers' ? [] : [st.suit];
+  $('deck').innerHTML = (st.suit==='jokers'||st.suit==='all' ? JOKERS() : '') + suits.flatMap(s => RANKS.map(r => `<figure><img loading="lazy" src="${card(r,s)}" alt="${r} of ${s}"><figcaption>${r} · ${VAL[r]??r} pt${POW[r]?' · '+POW[r]:''}</figcaption></figure>`)).join('');
+  $('sizes').innerHTML = [[46,'Opponent reveal'],[64,'Discard pile'],[78,'Your hand'],[120,'Drawn card']].map(([w,l]) => `<figure><img src="${card('10','toadstool')}" alt="" style="width:${w}px;aspect-ratio:5/7">${w} pt · ${l}</figure>`).join('');
+  $('states').innerHTML = ['sage','bark','dusk'].map(b => `<figure><div class="slot"><img src="a/cards/back-${b}@180w.webp" alt="${b} back"></div>${b[0].toUpperCase()+b.slice(1)} back</figure>`).join('')
+    + `<figure><div class="slot turn"><img src="${back()}" alt=""></div>Replaceable</figure>`
+    + `<figure><div class="slot sel"><img src="${back()}" alt=""></div>Selected</figure>`
+    + `<figure><div class="slot dis"><img src="${back()}" alt=""></div>Disabled</figure>`
+    + `<figure><div class="slot"><img src="a/cards/slot@180w.webp" alt=""></div>Empty</figure>`
+    + `<figure><div class="slot flip" id="flip" tabindex="0" role="button" aria-label="Flip card"><div class="in"><img src="${back()}" alt=""><img class="f" src="${card('7','berry')}" alt=""></div></div>Peek flip</figure>`;
+  $('flip').onclick = e => e.currentTarget.classList.toggle('on');
+  $('flip').onkeydown = e => { if(e.key==='Enter'||e.key===' '){ e.preventDefault(); e.currentTarget.classList.toggle('on'); } };
+  paintPhone();
+}
+document.querySelectorAll('.seg button').forEach(b => b.addEventListener('click', () => { st[b.parentElement.dataset.k] = b.dataset.v; save(); paint(); }));
+$('suitTabs').addEventListener('click', e => { const t = e.target.closest('.tab'); if(!t) return; st.suit = t.dataset.s; save(); paint(); });
+$('scrTabs').addEventListener('click', e => { const t = e.target.closest('.tab'); if(!t) return; st.scr = t.dataset.scr; save(); paintPhone(); });
+paint();
+</script>
