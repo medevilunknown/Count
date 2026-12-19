@@ -21,6 +21,7 @@ export interface MatchRecord {
 }
 
 export interface RoundStats { playerId: string; called: boolean; callerFailed: boolean; total: number }
+export interface ChatReport { reporterId: string; reportedId: string; roomCode: string; text: string; emoji: string | null; messageAt: number }
 
 /** Accounts are device-bound guest identities: an id plus a secret the device keeps. */
 export interface Storage {
@@ -28,6 +29,7 @@ export interface Storage {
   getProfile(id: string, secret: string): Promise<Profile | null>;
   recordRound(stats: RoundStats[]): Promise<void>;
   recordMatch(m: MatchRecord): Promise<void>;
+  recordChatReport(report: ChatReport): Promise<void>;
   close(): Promise<void>;
 }
 
@@ -38,6 +40,7 @@ const blank = (id: string, name: string, character: string): Profile => ({ id, n
 export class MemoryStorage implements Storage {
   private profiles = new Map<string, { secretHash: string; p: Profile }>();
   matches: MatchRecord[] = [];
+  chatReports: ChatReport[] = [];
   async upsertProfile(id: string, secret: string, name: string, character: string) {
     const row = this.profiles.get(id);
     if (row && !same(row.secretHash, hash(secret))) return null;
@@ -68,6 +71,7 @@ export class MemoryStorage implements Storage {
       if (pl.winner) p.wins++;
     }
   }
+  async recordChatReport(report: ChatReport) { this.chatReports.push({ ...report }); }
   async close() {}
 }
 
@@ -114,6 +118,13 @@ export class PgStorage implements Storage {
       }
       await client.query('commit');
     } catch (e) { await client.query('rollback'); throw e; } finally { client.release(); }
+  }
+  async recordChatReport(report: ChatReport) {
+    await this.pool.query(
+      `insert into chat_reports (reporter_id, reported_id, room_code, message_text, message_emoji, message_at)
+       values ($1,$2,$3,$4,$5,to_timestamp($6 / 1000.0))`,
+      [report.reporterId, report.reportedId, report.roomCode, report.text, report.emoji, report.messageAt],
+    );
   }
   async close() { await this.pool.end(); }
 }

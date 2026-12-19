@@ -48,7 +48,10 @@ export type ClientMsg =
   | { t: 'continue' }
   | { t: 'rematch' }
   | { t: 'chat'; text: string }
-  | { t: 'react'; emoji: string };
+  | { t: 'react'; emoji: string }
+  /** Reports a message that was actually sent to this table. The server retains
+   *  the evidence and never trusts text supplied by the reporting client. */
+  | { t: 'reportChat'; messageAt: number; reportedId: string };
 
 export const REACTIONS = ['👍', '😮', '😂', '🍇', '🍂', '🎉'] as const;
 export const NAME_MAX = 16;

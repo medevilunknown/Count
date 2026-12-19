@@ -22,4 +22,4 @@ COPY --from=build /app/apps/client/dist ./apps/client/dist
 USER node
 EXPOSE 2567
 HEALTHCHECK --interval=20s --timeout=3s CMD node -e "fetch('http://127.0.0.1:'+(process.env.PORT||2567)+'/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
-CMD ["npx", "tsx", "apps/server/src/index.ts"]
+CMD ["npm", "run", "start", "-w", "@count/server"]

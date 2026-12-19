@@ -2,7 +2,7 @@ import { useEffect, useState, useSyncExternalStore } from 'react';
 import type { Character, HouseRules, MatchMode } from '@count/engine';
 import { DEFAULT_RULES } from '@count/engine';
 import { NAME_MAX } from '@count/engine';
-import { loadStats, serverHttp, type Me, type Settings } from '../net/identity';
+import { loadMe, loadStats, serverHttp, type Me, type Settings } from '../net/identity';
 import { MODE_LABEL, type GameConn } from '../net/store';
 import type { OnlineMode } from '../net/mode';
 import { ART, Avatar, Btn, Card, Pill, Screen, TopBar } from '../ui/kit';
@@ -150,7 +150,7 @@ export function Lobby({ conn, me, onLeave, onEditMouse, roomMode }: { conn: Game
   if (!l) return <Waiting text={snap.status === 'error' ? snap.error ?? 'Something went wrong.' : 'Opening the table…'} error={snap.status === 'error'} onBack={onLeave} />;
   const isHost = l.hostId === l.youId;
   const mine = l.members.find(m => m.id === l.youId);
-  const link = roomMode ? '' : `${location.origin}${location.pathname}?room=${l.code}`;
+  const link = roomMode ? '' : `${serverHttp()}${location.pathname}?room=${l.code}`;
   const humansReady = l.members.filter(m => !m.bot).every(m => m.ready);
   async function share() {
     const text = roomMode ? `Join my COUNT table: open COUNT, tap Play → Join with code, and enter ${l!.code}` : `Join my COUNT table: ${link}`;
@@ -299,7 +299,19 @@ export function SettingsScreen({ s, onChange, onBack }: { s: Settings; onChange:
             ))}
           </div>
         </section>
-        <p className="muted small center">COUNT · v0.1.0</p>
+        <section className="card-panel">
+          <h2>Online safety</h2>
+          {import.meta.env.VITE_CF === '1' && <button className="voiceJoin" onClick={async () => {
+            if (!confirm('Permanently delete your online statistics?')) return;
+            try {
+              const r = await fetch(serverHttp()+'/api/profile',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...loadMe(),remove:true})});
+              alert(r.ok ? 'Online statistics deleted.' : 'Leave your table and retry.');
+            } catch { alert('Check your connection and retry.'); }
+          }}>Delete online statistics</button>}
+          <p className="muted">Online play includes player chat. You can mute or report messages from the Chat panel.</p>
+          <p className="muted"><a href={`${serverHttp()}/privacy`} target="_blank" rel="noreferrer">Privacy Policy</a> · <a href={`${serverHttp()}/terms`} target="_blank" rel="noreferrer">Terms of Use</a></p>
+        </section>
+        <p className="muted small center">COUNT · v1.0</p>
       </div>
     </Screen>
   );

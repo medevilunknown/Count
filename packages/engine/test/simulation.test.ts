@@ -98,7 +98,7 @@ describe('hidden information in PlayerView (rule 10)', () => {
         if (state.phase === 'TURN' || state.phase === 'PRIVATE_PEEK') {
           expect(v.hands.every(h => h.revealed === null)).toBe(true);
           // only the drawer may see a deck-drawn card
-          if (state.held?.from === 'deck' && seat !== state.current) expect(v.held!.card).toBeNull();
+          if (state.held && seat !== state.current) expect(v.held!.card).toBeNull();
         }
       }
       if (state.phase === 'ROUND_END') { state = (apply(state, 'system', { type: 'nextRound' }) as { state: MatchState }).state; continue; }

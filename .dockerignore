@@ -4,3 +4,13 @@ apps/client/dist
 packages/art/dist/raster/**/*.png
 test-results
 .git
+.wrangler
+**/.env*
+**/*.jks
+**/*.keystore
+**/*.p12
+**/*.aab
+**/*.apk
+apps/client/android
+play-store
+COUNT-Play-Store.zip

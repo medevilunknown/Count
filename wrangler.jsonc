@@ -1,0 +1,26 @@
+{
+  "name": "count-opyostudio-game",
+  "main": "apps/server/cloudflare.js",
+  "compatibility_date": "2026-06-01",
+  "workers_dev": true,
+  "assets": {
+    "directory": "./apps/client/dist",
+    "binding": "ASSETS"
+  },
+  "durable_objects": {
+    "bindings": [
+      {
+        "name": "GAME",
+        "class_name": "CountGame"
+      }
+    ]
+  },
+  "migrations": [
+    {
+      "tag": "v1",
+      "new_sqlite_classes": [
+        "CountGame"
+      ]
+    }
+  ]
+}

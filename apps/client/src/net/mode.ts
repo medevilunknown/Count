@@ -13,6 +13,7 @@ export type OnlineMode = 'server' | 'room' | 'supabase' | 'none';
 
 let cached: Promise<OnlineMode> | null = null;
 export function detectOnline(): Promise<OnlineMode> {
+  if (import.meta.env.VITE_CF === '1') return Promise.resolve('server');
   cached ??= (async () => {
     if (import.meta.env.VITE_SERVER_URL || !window.claude) {
       try {

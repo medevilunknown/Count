@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'reac
 import { powerOf, REACTIONS, valueOf, type CardFace, type GameEvent, type PlayerView, type Pos } from '@count/engine';
 import type { GameConn } from '../net/store';
 import { MODE_LABEL } from '../net/store';
-import { loadStats, saveStats, type Settings } from '../net/identity';
+import { loadMuted, loadStats, saveMuted, saveStats, type Settings } from '../net/identity';
 import { ART, Avatar, Btn, Card, cardName, Dialog, Pill, Sheet, type CardState } from '../ui/kit';
 import { sfx } from '../ui/sound';
 import { describe, slotName } from './describe';
@@ -29,6 +29,11 @@ export function Game({ conn, settings, onExit, onHowTo, onSettings }: {
   const snap = useSyncExternalStore(conn.subscribe, conn.get);
   const v = snap.view;
   const online = snap.kind === 'online';
+  const voice = snap.lobby?.isPublic === false ? conn.voice : undefined;
+  useEffect(() => {
+    if (v?.phase === 'ROUND_END' || v?.phase === 'MATCH_COMPLETE') voice?.stop();
+  }, [voice, v?.phase]);
+  useEffect(() => voice?.stop, [voice]);
 
   const [sel, setSel] = useState<number | null>(null);
   const [pick, setPick] = useState<TargetPick>(null);
@@ -124,7 +129,7 @@ export function Game({ conn, settings, onExit, onHowTo, onSettings }: {
   }, [now, flashes]);
   useEffect(() => { // chat bubbles over seats
     const m = snap.chat[snap.chat.length - 1];
-    if (!m || m.at === lastChat.current) return;
+    if (!m || m.at === lastChat.current || loadMuted().includes(m.from)) return;
     lastChat.current = m.at;
     const id = m.at + Math.random();
     setBubbles(b => [...b, { id, from: m.from, emoji: m.emoji, text: m.text }]);
@@ -210,6 +215,7 @@ export function Game({ conn, settings, onExit, onHowTo, onSettings }: {
           {online && <Btn size="sq" frame="btn-slate" icon="chat" label="Chat and reactions" onClick={() => setSheet('chat')} />}
         </div>
       </header>
+      {voice && sheet !== 'chat' && <VoiceControls voice={voice} />}
 
       {snap.status === 'reconnecting' && <div className="banner banner--warn" role="status">Reconnecting… your seat is held for 60 seconds.</div>}
       {v.finalTurns && (v.phase === 'TURN' || v.phase === 'JUMP') && <div className="banner banner--count" role="status">COUNT called by {v.countCaller === me ? 'you' : v.players[v.countCaller!].name} · last turns</div>}
@@ -507,22 +513,63 @@ function RoundOver({ v, back, online, isHost, waiting, onContinue, onRematch, on
   );
 }
 
+function VoiceControls({ voice, panel = false }: { voice: NonNullable<GameConn['voice']>; panel?: boolean }) {
+  const state = useSyncExternalStore(voice.subscribe, voice.get);
+  if (state === 'Live' || state === 'Muted') return (
+    <div className="voice">
+      <strong role="status">{state === 'Live' ? '● Mic live' : 'Mic muted'}</strong>
+      <button onClick={voice.toggle}>{state === 'Live' ? 'Mute mic' : 'Unmute mic'}</button>
+      <button onClick={voice.stop}>Leave voice</button>
+    </div>
+  );
+  if (!panel) return null;
+  if (state === 'Connecting') return <button className="voiceJoin" onClick={voice.stop}>Cancel voice setup</button>;
+  return <div>
+    <p className="muted small">Joining turns on your mic. Other voice participants at this private table can hear you. Audio is relayed live and never recorded by COUNT.</p>
+    {state !== 'Off' && <p role="alert">{state}</p>}
+    <button className="voiceJoin" onClick={voice.start}>Join voice chat</button>
+  </div>;
+}
+
 function ChatSheet({ conn, onClose }: { conn: GameConn; onClose: () => void }) {
   const snap = useSyncExternalStore(conn.subscribe, conn.get);
   const [text, setText] = useState('');
+  const [muted, setMuted] = useState<string[]>(loadMuted);
+  const [notice, setNotice] = useState<string | null>(null);
   const end = useRef<HTMLDivElement>(null);
-  useEffect(() => end.current?.scrollIntoView({ block: 'end' }), [snap.chat.length]);
+  useEffect(() => { end.current?.scrollIntoView({ block: 'end' }); }, [snap.chat]);
   const youId = snap.lobby?.youId;
+  const toggleMute = (id: string) => setMuted(current => {
+    const next = current.includes(id) ? current.filter(x => x !== id) : [...current, id];
+    saveMuted(next);
+    return next;
+  });
+  const report = (at: number, reportedId: string) => {
+    conn.send({ t: 'reportChat', messageAt: at, reportedId });
+    setNotice('Reported for review. Thanks for helping keep COUNT friendly.');
+  };
   return (
     <Sheet title="Chat" onClose={onClose}>
       <div className="chat">
+        {conn.voice && snap.lobby?.isPublic === false && <VoiceControls voice={conn.voice} panel />}
+        <div className="chat__actions">{snap.lobby?.members.filter(m => !m.bot && m.id !== youId).map(m =>
+          <button key={m.id} className="chat__action" onClick={() => toggleMute(m.id)}>
+            {muted.includes(m.id) ? 'Unmute' : 'Mute'} {m.name}
+          </button>)}</div>
         <div className="chat__log" aria-live="polite">
           {snap.chat.length === 0 && <p className="muted">Say hello, or send a reaction.</p>}
           {snap.chat.map((m, i) => (
-            <div key={i} className={`chat__msg ${m.from === youId ? 'is-me' : ''}`}><span className="chat__name">{m.from === youId ? 'You' : m.name}</span><span className="chat__bubble">{m.emoji ?? m.text}</span></div>
+            muted.includes(m.from) ? null : <div key={i} className={`chat__msg ${m.from === youId ? 'is-me' : ''}`}>
+              <span className="chat__name">{m.from === youId ? 'You' : m.name}</span>
+              <span className="chat__bubble">{m.emoji ?? m.text}</span>
+              {m.from !== youId && <span className="chat__actions">
+                <button type="button" className="chat__action" onClick={() => report(m.at, m.from)}>Report</button>
+              </span>}
+            </div>
           ))}
           <div ref={end} />
         </div>
+        {notice && <p className="muted" role="status">{notice}</p>}
         <div className="chat__emoji">{REACTIONS.map(e => <button key={e} className="emoji" onClick={() => conn.send({ t: 'react', emoji: e })} aria-label={`Send ${e}`}>{e}</button>)}</div>
         <form className="chat__form" onSubmit={e => { e.preventDefault(); if (text.trim()) { conn.send({ t: 'chat', text }); setText(''); } }}>
           <input id="chat-input" className="input" value={text} maxLength={140} onChange={e => setText(e.target.value)} placeholder="Type a message…" aria-label="Message" />

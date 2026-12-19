@@ -1,0 +1,28 @@
+You saw a Joker in the bottom left. Two swaps later, are you sure it’s still there?
+
+COUNT is a multiplayer memory card game for 2–8 players. Keep track of face-down cards, trade away high values and finish with the lowest score. Play online with friends or practice offline against bots.
+
+How to play
+
+Start with four hidden cards. Peek at the bottom two, then turn them back over. On your turn, draw a card and decide whether to keep it or discard it.
+
+• Draw and discard a 6 or 7 to peek at one of your cards.
+• Draw and discard an 8 or 9 to swap two cards without looking.
+• Spot a matching rank? Jump in before someone else does to get rid of a card, even between turns.
+
+Think you have the lowest hand? Call COUNT. Everyone else gets one last turn. If someone ties or beats you, you take a five-point penalty.
+
+Bring your friends
+
+Share a five-character table code for a private game. Join optional voice chat to hear your friends react to a swap, or send a message or emoji. You can mute players and leave voice chat at any time.
+
+Choose Quick Match to find an open table, or fill empty seats with bots.
+
+Make it your game
+
+• Play three rounds, five rounds or Classic to 100.
+• Try six-card hands, Super Jump or a house rule that lets you peek at an opponent’s card.
+• Choose a woodland character and card back.
+• Practice offline with two bot difficulty levels.
+
+Online matches require an internet connection. Voice chat is available at private tables and uses your microphone only when you choose to join.

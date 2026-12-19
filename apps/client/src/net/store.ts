@@ -17,6 +17,7 @@ export interface ConnSnapshot {
 }
 
 export interface GameConn {
+  voice?: import('./voice').Voice;
   get(): ConnSnapshot;
   subscribe(fn: () => void): () => void;
   send(msg: ClientMsg): void;

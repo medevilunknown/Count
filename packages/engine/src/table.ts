@@ -1,7 +1,7 @@
 import { apply, createMatch, MAX_PLAYERS } from './engine';
 import { BotBrain } from './bot';
 import { viewFor } from './view';
-import { CHAT_MAX, NAME_MAX, REACTIONS, type Character, type ClientMsg, type GameUpdate, type JoinOptions, type LobbyMember, type LobbyView } from './protocol';
+import { CHAT_MAX, NAME_MAX, REACTIONS, type Character, type ChatMessage, type ClientMsg, type GameUpdate, type JoinOptions, type LobbyMember, type LobbyView } from './protocol';
 import { DEFAULT_RULES, type Action, type Delivered, type GameEvent, type HouseRules, type MatchMode, type MatchState } from './types';
 
 /**
@@ -21,6 +21,7 @@ export interface TableHost {
   /** No connected humans remain at a running match. */
   onEmpty?(): void;
   onProfile?(id: string, secret: string, name: string, character: Character): void;
+  onChatReport?(report: { reporterId: string; reportedId: string; roomCode: string; message: ChatMessage }): void;
 }
 
 export interface TableTiming { turnMs: number; peekMs: number; roundEndMs: number; jumpMs: number; botMinMs: number; botMaxMs: number; autoFillMs: number }
@@ -66,6 +67,9 @@ export class Table {
   private botTimer: { clear(): void } | null = null;
   private fillTimer: { clear(): void } | null = null;
   private chatTimes = new Map<string, number[]>();
+  /** Short-lived evidence for the in-game report control. Chat is not retained
+   *  by the game itself; only a user report is persisted by the server. */
+  private recentChat = new Map<number, ChatMessage>();
   private botCount = 0;
 
   constructor(readonly code: string, readonly isPublic: boolean, private host: TableHost, public timing: TableTiming = { ...DEFAULT_TIMING }, mode?: MatchMode, rules?: Partial<HouseRules>) {
@@ -274,13 +278,20 @@ export class Table {
       case 'chat': {
         if (!this.rateOk(m.id)) return err('Slow down a little');
         const text = clean(msg.text, CHAT_MAX);
-        if (text) this.broadcastChat({ from: m.id, name: m.name, text, at: this.host.now() });
+        if (text) this.sendChat({ from: m.id, name: m.name, text, at: this.host.now() });
         return;
       }
       case 'react':
         if (!this.rateOk(m.id)) return;
-        if (REACTIONS.includes(msg.emoji as (typeof REACTIONS)[number])) this.broadcastChat({ from: m.id, name: m.name, emoji: msg.emoji, at: this.host.now() });
+        if (REACTIONS.includes(msg.emoji as (typeof REACTIONS)[number])) this.sendChat({ from: m.id, name: m.name, emoji: msg.emoji, at: this.host.now() });
         return;
+      case 'reportChat': {
+        const at = typeof msg.messageAt === 'number' ? msg.messageAt : 0;
+        const report = this.recentChat.get(at);
+        if (!report || report.from !== msg.reportedId || report.from === m.id) return err('That message can no longer be reported');
+        this.host.onChatReport?.({ reporterId: m.id, reportedId: report.from, roomCode: this.code, message: report });
+        return this.host.send(m.id, 'ack', { ok: true });
+      }
       default:
         return err('Unknown message');
     }
@@ -293,6 +304,14 @@ export class Table {
     times.push(now);
     this.chatTimes.set(id, times);
     return true;
+  }
+
+  private sendChat(message: ChatMessage) {
+    this.recentChat.set(message.at, message);
+    // Keep enough context for a player to report a recent message without
+    // turning normal game chat into a server-side chat archive.
+    while (this.recentChat.size > 100) this.recentChat.delete(this.recentChat.keys().next().value!);
+    this.broadcastChat(message);
   }
 
   private startMatch(m: Member, err: (s: string) => void) {

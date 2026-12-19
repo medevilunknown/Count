@@ -18,6 +18,15 @@ export function loadMe(): Me {
 export function saveMe(me: Me) { try { localStorage.setItem(KEY, JSON.stringify(me)); } catch { /* ignore */ } }
 export const joinOptions = (me: Me): JoinOptions => ({ playerId: me.id, secret: me.secret, name: me.name || 'Mouse', character: me.character });
 
+/** Muting is per device and is deliberately local: the server still delivers
+ * messages so a player can unmute or report them later. */
+const MUTE_KEY = 'count.muted';
+export function loadMuted(): string[] {
+  try { const raw = JSON.parse(localStorage.getItem(MUTE_KEY) ?? '[]'); return Array.isArray(raw) ? raw.filter(x => typeof x === 'string').slice(-100) : []; }
+  catch { return []; }
+}
+export function saveMuted(ids: string[]) { try { localStorage.setItem(MUTE_KEY, JSON.stringify([...new Set(ids)].slice(-100))); } catch { /* ignore */ } }
+
 /** Server location: VITE_SERVER_URL at build time, else the page's own host (the server can serve the client). */
 export function serverHttp(): string {
   const env = import.meta.env.VITE_SERVER_URL as string | undefined;

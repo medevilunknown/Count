@@ -16,6 +16,12 @@ export async function startServer(opts: { port?: number; databaseUrl?: string; c
 
   const app = express();
   app.disable('x-powered-by');
+  app.use((_req, res, next) => {
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+    res.setHeader('Permissions-Policy', 'camera=(), microphone=(self), geolocation=(), payment=()');
+    next();
+  });
   app.use(express.json({ limit: '8kb' }));
   app.use((_req, res, next) => {
     res.setHeader('Access-Control-Allow-Origin', '*');
@@ -24,6 +30,8 @@ export async function startServer(opts: { port?: number; databaseUrl?: string; c
   });
   app.options('*', (_req, res) => res.sendStatus(204));
   app.get('/health', (_req, res) => res.json({ ok: true }));
+  app.get('/privacy', (_req, res) => res.type('html').send(policyPage('Privacy Policy', `<p>COUNT is a multiplayer card game. The app stores a device-generated player ID, secret, display name, chosen character, settings and local game statistics on your device.</p><p>When you play online, the game server processes your player ID, display name, game actions, connection status and match results to run the table. Private matches offer optional voice chat. If you join, microphone audio passes through our game server to other voice participants until you mute, leave or background the game. We do not record or store audio. The server does not retain ordinary in-game chat. If a player reports a chat message, the report, message and involved player IDs are retained for safety review.</p><p>COUNT does not use advertising SDKs, sell personal information, or collect precise location, contacts, photos, camera or payment information.</p><p>You can clear local data by clearing the app’s storage or uninstalling the app. To request deletion of server-held profile or report data, contact <a href="mailto:privacy@opyostudio.com">privacy@opyostudio.com</a> with your player ID.</p><p>Last updated: 19 December 2026.</p>`)));
+  app.get('/terms', (_req, res) => res.type('html').send(policyPage('Terms of Use', `<p>Be kind. Do not use COUNT to harass others, share illegal content, impersonate people, or disrupt games. Players can mute and report chat messages.</p><p>COUNT is provided as a game service. We may remove access from players who breach these rules or who create a risk to other players or the service.</p><p>For support, contact <a href="mailto:support@opyostudio.com">support@opyostudio.com</a>.</p><p>Last updated: 19 December 2026.</p>`)));
 
   // Device-bound guest profile: create/update with id + secret, read with the same pair.
   app.post('/api/profile', async (req, res) => {
@@ -54,12 +62,18 @@ export async function startServer(opts: { port?: number; databaseUrl?: string; c
   const httpServer = http.createServer(app);
   const gameServer = new Server({ transport: new WebSocketTransport({ server: httpServer }) });
   gameServer.define('count', CountRoom);
-  const port = await new Promise<number>(resolve => {
-    httpServer.listen(opts.port ?? 2567, () => resolve((httpServer.address() as { port: number }).port));
-  });
+  // Server.listen() boots the Colyseus matchmaker and binds its HTTP routes
+  // before accepting requests. Calling httpServer.listen() directly skips that
+  // boot sequence in Colyseus 0.18, leaving /matchmake unavailable.
+  await gameServer.listen(opts.port ?? 2567);
+  const port = (httpServer.address() as { port: number }).port;
   return {
     port,
     storage,
     close: async () => { await gameServer.gracefullyShutdown(false).catch(() => undefined); await storage.close(); },
   };
+}
+
+function policyPage(title: string, body: string) {
+  return `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${title} · COUNT</title><style>body{max-width:44rem;margin:0 auto;padding:2rem 1.25rem;background:#1c271d;color:#f7f0df;font:17px/1.55 system-ui,sans-serif}a{color:#d5e89f}h1{font-family:Georgia,serif}</style><h1>${title}</h1>${body}`;
 }

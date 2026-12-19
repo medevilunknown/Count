@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { Client, type Room } from 'colyseus.js';
+import { Client, type Room } from '@colyseus/sdk';
 import { startServer, type Running } from '../src/app';
 import { CountRoom, TIMING } from '../src/room';
 import type { GameUpdate, JoinOptions, LobbyView, MatchState } from '@count/engine';
@@ -10,7 +10,7 @@ beforeAll(async () => {
   TIMING.jumpMs = 200;
   Object.assign(TIMING, { turnMs: 1500, peekMs: 800, roundEndMs: 300, botMinMs: 5, botMaxMs: 10, reconnectS: 2 });
   srv = await startServer({ port: 0 });
-  url = `ws://127.0.0.1:${srv.port}`;
+  url = `http://127.0.0.1:${srv.port}`;
 });
 afterAll(async () => { await srv.close(); });
 

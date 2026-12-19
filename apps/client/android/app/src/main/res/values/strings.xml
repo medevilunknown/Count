@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">COUNT</string>
+    <string name="title_activity_main">COUNT</string>
+    <string name="package_name">com.opyostudio.count</string>
+    <string name="custom_url_scheme">com.opyostudio.count</string>
+</resources>

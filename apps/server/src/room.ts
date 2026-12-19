@@ -18,6 +18,7 @@ export class CountRoom extends Room {
   maxClients = MAX_PLAYERS;
   private table!: Table;
   private code = '';
+  private voice = new Map<Client, { start: number; frames: number }>();
   private memberOf = new Map<string, string>(); // sessionId -> member id
   private sessionOf = new Map<string, string>(); // member id -> sessionId
 
@@ -38,9 +39,28 @@ export class CountRoom extends Room {
       onMatchEnd: (g, seats, bots) => void this.recordMatch(g, seats, bots),
       onEmpty: () => this.disconnect(),
       onProfile: (id, secret, name, character) => void CountRoom.storage?.upsertProfile(id, secret, name, character).catch(() => undefined),
+      onChatReport: report => void CountRoom.storage?.recordChatReport({
+        ...report, text: report.message.text ?? '', emoji: report.message.emoji ?? null, messageAt: report.message.at,
+      }).catch(() => undefined),
     }, TIMING, options.mode as MatchMode | undefined, options.rules);
     this.onMessage('*', (client, type, msg) => {
       const id = this.memberOf.get(client.sessionId);
+      if (type === 'voice' || type === 'audio') {
+        if (!id || isPublic || !this.table.game || this.sessionOf.get(id) !== client.sessionId) return;
+        if (type === 'voice') {
+          if (msg === true && !this.voice.has(client)) this.voice.set(client, { start: Date.now(), frames: 0 });
+          if (msg === false) this.voice.delete(client);
+          return;
+        }
+        const limit = this.voice.get(client);
+        if (!limit || !(msg instanceof Uint8Array) || msg.length !== 1280) return;
+        if (Date.now() - limit.start >= 1000) { limit.start = Date.now(); limit.frames = 0; }
+        if (++limit.frames > 32) return;
+        for (const peer of this.voice.keys()) {
+          if (peer !== client && this.clients.includes(peer)) peer.send('audio', { from: id, data: msg });
+        }
+        return;
+      }
       if (id) this.table.handle(id, String(type), msg);
     });
   }
@@ -58,10 +78,15 @@ export class CountRoom extends Room {
     this.table.join(options);
   }
 
-  async onLeave(client: Client, consented: boolean) {
+  async onLeave(client: Client, code?: number) {
+    this.voice.delete(client);
     const id = this.memberOf.get(client.sessionId);
     if (!id) return;
     this.memberOf.delete(client.sessionId);
+    // Colyseus 0.18 exposes the WebSocket close code instead of the old
+    // boolean. A normal close is an intentional leave; all other closes get
+    // the reconnect grace period.
+    const consented = code === 1000;
     if (consented) { this.table.leave(id); return; }
     this.table.dropped(id);
     try {

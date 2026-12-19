@@ -33,3 +33,17 @@ create table if not exists match_players (
 
 create index if not exists match_players_player_idx on match_players(player_id);
 create index if not exists matches_finished_idx on matches(finished_at desc);
+
+-- Stored only when a player explicitly reports in-game content. This gives the
+-- operator reviewable evidence without logging ordinary game chat.
+create table if not exists chat_reports (
+  id            bigserial primary key,
+  reporter_id   text not null references profiles(id) on delete cascade,
+  reported_id   text not null references profiles(id) on delete cascade,
+  room_code     text not null,
+  message_text  text,
+  message_emoji text,
+  message_at    timestamptz not null,
+  created_at    timestamptz not null default now()
+);
+create index if not exists chat_reports_created_idx on chat_reports(created_at desc);

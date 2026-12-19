@@ -1,4 +1,16 @@
 node_modules/
+.wrangler/
+*.jks
+*.keystore
+*.p12
+*.aab
+*.apk
+/COUNT-*.zip
+google-services.json
+.env.production
+.env
+.env.local
+.env.*.local
 .DS_Store
 packages/art/dist/raster/**/*.png
 apps/client/dist/
